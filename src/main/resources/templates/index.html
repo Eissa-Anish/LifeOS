@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appName} + ' - Stage 1'">LifeOS</title>
+    <!-- Linking CSS to confirm static resource handling -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <span class="badge" th:text="${version}">Stage 1 - Project Foundation</span>
+            <h1 th:text="${appName}">LifeOS</h1>
+            <p class="tagline" th:text="${tagline}">Your personal life management system</p>
+            <div class="status-box">
+                <span class="status-dot"></span>
+                <span>Application initialized successfully &bull; Server time: <strong th:text="${currentTime}">Now</strong></span>
+            </div>
+        </header>
+
+        <!-- Upcoming Modules Roadmap (Clean Modular Preview) -->
+        <section>
+            <h2 class="section-title">Planned System Modules</h2>
+            <div class="modules-grid">
+                <div class="module-card">
+                    <span class="module-icon">📋</span>
+                    <h3>Task Management</h3>
+                    <p>Organize daily priorities, projects, deadlines, and smart to-do lists.</p>
+                </div>
+                <div class="module-card">
+                    <span class="module-icon">💳</span>
+                    <h3>Finance & Budgeting</h3>
+                    <p>Track cash flow, account balances, monthly budgets, and recurring expenses.</p>
+                </div>
+                <div class="module-card">
+                    <span class="module-icon">🔄</span>
+                    <h3>Habit Tracker</h3>
+                    <p>Build healthy routines and track streaks with measurable daily completion.</p>
+                </div>
+                <div class="module-card">
+                    <span class="module-icon">🎯</span>
+                    <h3>Goals & Milestones</h3>
+                    <p>Set long-term life visions and break them down into actionable milestones.</p>
+                </div>
+                <div class="module-card">
+                    <span class="module-icon">📖</span>
+                    <h3>Journal</h3>
+                    <p>Reflect on daily accomplishments, thoughts, and personal growth.</p>
+                </div>
+                <div class="module-card">
+                    <span class="module-icon">✈️</span>
+                    <h3>Travel & Wishlists</h3>
+                    <p>Plan itineraries, destinations, packing lists, and curated wishlists.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack Foundation Overview -->
+        <section class="tech-stack-card">
+            <h2 class="section-title">Current Stack & Configuration</h2>
+            <ul class="tech-list">
+                <li class="tech-pill">Java 21 LTS</li>
+                <li class="tech-pill">Spring Boot 4.0</li>
+                <li class="tech-pill">Apache Maven</li>
+                <li class="tech-pill">Thymeleaf Template Engine</li>
+                <li class="tech-pill">Spring Data JPA (Ready for Stage 2)</li>
+                <li class="tech-pill">Spring Security 6+</li>
+                <li class="tech-pill">MySQL Connector/J</li>
+            </ul>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 LifeOS. Built with Spring Boot &amp; Thymeleaf.</p>
+    </footer>
+</body>
+</html>

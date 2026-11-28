@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' &bull; LifeOS'">Module &bull; LifeOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <!-- Reusable Sidebar -->
+    <div th:replace="~{layout/fragments :: sidebar(${activePage})}"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+        <!-- Reusable Top Navigation -->
+        <div th:replace="~{layout/fragments :: topbar(${pageTitle})}"></div>
+
+        <main class="content-container">
+            <div class="placeholder-card">
+                <div class="placeholder-icon-box">
+                    <span class="placeholder-icon" th:text="${moduleIcon}">📦</span>
+                </div>
+                <h2 class="placeholder-title" th:text="${pageTitle}">Module Name</h2>
+                <p class="placeholder-desc" th:text="${moduleDesc}">Module description and planned capabilities.</p>
+
+                <div class="stage-roadmap-box">
+                    <div class="stage-roadmap-header">
+                        <span class="badge-stage">Stage 1 Foundation Active</span>
+                        <span class="stage-roadmap-title">Next: Stage 2 Database Integration</span>
+                    </div>
+                    <p class="stage-roadmap-text" th:text="${nextStageNote}">Database entities and persistence will be connected in Stage 2.</p>
+                </div>
+
+                <div class="placeholder-actions">
+                    <a th:href="@{/dashboard}" class="btn btn-primary">&larr; Back to Dashboard</a>
+                    <a th:href="@{/settings}" class="btn btn-secondary">Settings</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

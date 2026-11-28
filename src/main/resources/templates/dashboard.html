@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS &bull; Productivity Hub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar('dashboard')}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar('Dashboard')}"></div>
+
+        <main class="content-container">
+            <!-- Welcome Section -->
+            <section class="welcome-banner">
+                <div class="welcome-content">
+                    <span class="welcome-chip">Personal Productivity Hub</span>
+                    <h2 class="welcome-heading">Welcome back, <span th:text="${userName}">Eissa</span> 👋</h2>
+                    <p class="welcome-sub">Manage your daily priorities, build consistent habits, and track long-term goals in one unified space.</p>
+                </div>
+                <div class="welcome-actions">
+                    <a th:href="@{/planner}" class="btn btn-primary">Open Planner</a>
+                    <a th:href="@{/habits}" class="btn btn-secondary">Review Habits</a>
+                </div>
+            </section>
+
+            <!-- Dashboard Summary Cards with live stats -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Overview &amp; Modules</h3>
+                    <span class="section-caption">Live data from MySQL — all modules active</span>
+                </div>
+
+                <div class="summary-cards-grid">
+                    <!-- Planner Card -->
+                    <div class="summary-card card-planner">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">📅</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Planner &amp; Tasks</h4>
+                        <p class="card-description">Organize tasks by priority, set due dates, and track daily milestones.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Pending Tasks:</span>
+                            <span class="meta-value" th:text="${taskPendingCount}">0</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/planner}" class="card-link">Access Planner &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Finance Card -->
+                    <div class="summary-card card-finance">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">💳</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Finance &amp; Budget</h4>
+                        <p class="card-description">Track income, recurring subscriptions, expenses, and savings targets.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Net Balance:</span>
+                            <span class="meta-value" th:text="${'$' + #numbers.formatDecimal(netBalance, 1, 2)}">$0.00</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/finance}" class="card-link">View Finance &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Habits Card -->
+                    <div class="summary-card card-habits">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">🔄</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Habit Tracker</h4>
+                        <p class="card-description">Form sustainable daily routines and measure completion consistency.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Checked In Today:</span>
+                            <span class="meta-value" th:text="${habitsCheckedInToday}">0</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/habits}" class="card-link">Check Habits &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Goals Card -->
+                    <div class="summary-card card-goals">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">🎯</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Goals &amp; Vision</h4>
+                        <p class="card-description">Define long-term aspirations and break them into measurable steps.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">In Progress:</span>
+                            <span class="meta-value" th:text="${goalsInProgress}">0</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/goals}" class="card-link">Explore Goals &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Journal Card -->
+                    <div class="summary-card card-journal">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">📖</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Personal Journal</h4>
+                        <p class="card-description">Record daily reflections, gratefulness notes, and key learnings.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Module:</span>
+                            <span class="meta-value">MySQL-backed entries</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/journal}" class="card-link">Open Journal &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Travel Card -->
+                    <div class="summary-card card-travel">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">✈️</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Travel &amp; Exploration</h4>
+                        <p class="card-description">Plan adventures, itineraries, trip budgets, and upcoming getaways.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Module:</span>
+                            <span class="meta-value">Trips &amp; itineraries</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/travel}" class="card-link">View Travel &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Wishlist Card -->
+                    <div class="summary-card card-wishlist">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">🎁</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Wishlist &amp; Registry</h4>
+                        <p class="card-description">Curate items you want to purchase, read, or experience with priority tags.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Module:</span>
+                            <span class="meta-value">Curated items &amp; priorities</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/wishlist}" class="card-link">Open Wishlist &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- Health & Wellness Card -->
+                    <div class="summary-card card-health">
+                        <div class="card-top">
+                            <span class="card-icon-wrap">🩺</span>
+                            <span class="card-status-pill">Live</span>
+                        </div>
+                        <h4 class="card-title">Health &amp; Wellness</h4>
+                        <p class="card-description">Log daily medicines, track due doses, and manage doctor appointments.</p>
+                        <div class="card-meta">
+                            <span class="meta-label">Today's Doses:</span>
+                            <span class="meta-value" th:text="${dosesTakenToday + ' / ' + dosesTotalToday + ' · ' + upcomingAppointmentsCount + ' appts'}">0 / 0 · 0 appts</span>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/health}" class="card-link">Open Health &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Architecture Details -->
+            <section class="section-block">
+                <div class="architecture-card">
+                    <div class="architecture-header">
+                        <div>
+                            <h3 class="architecture-title">System Architecture &amp; Health</h3>
+                            <p class="architecture-sub">Spring Boot + Thymeleaf + MySQL — all 9 routes fully backed by JPA entities.</p>
+                        </div>
+                        <div class="status-indicator-badge">
+                            <span class="status-dot-active"></span>
+                            <span>All Modules Active</span>
+                        </div>
+                    </div>
+                    <div class="tech-pills-row">
+                        <span class="tech-tag">Java 21 LTS</span>
+                        <span class="tech-tag">Spring Boot 4.2</span>
+                        <span class="tech-tag">Thymeleaf Layouts</span>
+                        <span class="tech-tag">Spring Security 6</span>
+                        <span class="tech-tag">Spring Data JPA</span>
+                        <span class="tech-tag">MySQL 8</span>
+                        <span class="tech-tag">CSS3 Grid/Flex</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

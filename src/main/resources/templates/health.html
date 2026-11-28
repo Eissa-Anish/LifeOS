@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS &bull; Health &amp; Wellness</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar('health')}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar('Health & Wellness')}"></div>
+
+        <main class="content-container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- Summary Stat Pills -->
+            <section class="section-block">
+                <div class="summary-pills-row">
+                    <div class="summary-pill pill-green">
+                        <span class="pill-icon">💊</span>
+                        <div>
+                            <div class="pill-value" th:text="${takenTodayCount + ' / ' + totalTodayCount}">0 / 0</div>
+                            <div class="pill-label">Doses Taken Today</div>
+                        </div>
+                    </div>
+                    <div class="summary-pill">
+                        <span class="pill-icon">⏰</span>
+                        <div>
+                            <div class="pill-value" th:text="${dueNowCount}">0</div>
+                            <div class="pill-label">Due Now / Overdue</div>
+                        </div>
+                    </div>
+                    <div class="summary-pill">
+                        <span class="pill-icon">🩺</span>
+                        <div>
+                            <div class="pill-value" th:text="${upcomingAppointmentsCount}">0</div>
+                            <div class="pill-label">Upcoming Appointments</div>
+                        </div>
+                    </div>
+                    <div class="summary-pill">
+                        <span class="pill-icon">📋</span>
+                        <div>
+                            <div class="pill-value" th:text="${activeMedicinesCount}">0</div>
+                            <div class="pill-label">Active Medicines</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Today's Medicine Schedule (Due Now / Overdue / Upcoming) -->
+            <section class="section-block">
+                <div class="health-section-bar">
+                    <div>
+                        <h3 class="section-title">Due Now &amp; Today's Schedule</h3>
+                        <span class="section-caption">Personal logbook for your scheduled doses today (±30 min due window)</span>
+                    </div>
+                    <button type="button" id="enableHealthAlertsBtn" class="btn btn-secondary"
+                            th:attr="data-due-count=${dueNowCount}">
+                        🔔 Check Browser Reminders
+                    </button>
+                </div>
+
+                <div th:if="${#lists.isEmpty(todaySchedule)}" class="empty-state">
+                    <span class="empty-icon">💊</span>
+                    <p>No active medicine doses scheduled for today. Add a medicine below to start tracking.</p>
+                </div>
+
+                <div th:each="dose : ${todaySchedule}"
+                     class="item-card"
+                     th:attr="data-due-now=${dose.dueNow},data-med-name=${dose.medicineName},data-time=${dose.scheduledTimeFormatted}"
+                     th:classappend="${dose.dueState == 'OVERDUE'} ? ' dose-card-overdue' : (${dose.dueState == 'DUE_NOW'} ? ' dose-card-duenow' : (${dose.dueState == 'TAKEN'} ? ' dose-card-taken' : (${dose.dueState == 'MISSED'} ? ' dose-card-missed' : '')))">
+                    <div class="item-card-left">
+                        <div class="item-card-title">
+                            <span th:text="${dose.scheduledTimeFormatted}">08:00</span>
+                            <span>&mdash;</span>
+                            <span th:text="${dose.medicineName}">Medicine Name</span>
+                            <span th:if="${dose.dosage}" class="badge badge-category" th:text="${dose.dosage}">500 mg</span>
+
+                            <span th:if="${dose.dueState == 'OVERDUE'}" class="badge badge-overdue">Overdue</span>
+                            <span th:if="${dose.dueState == 'DUE_NOW'}" class="badge badge-duenow">Due Now</span>
+                            <span th:if="${dose.dueState == 'UPCOMING'}" class="badge badge-upcoming">Upcoming</span>
+                            <span th:if="${dose.dueState == 'TAKEN'}" class="badge badge-taken">✅ Taken</span>
+                            <span th:if="${dose.dueState == 'MISSED'}" class="badge badge-missed">Missed</span>
+                        </div>
+                        <div class="item-card-meta">
+                            <span th:text="${dose.foodInstruction.displayName}">After Food</span>
+                        </div>
+                    </div>
+                    <div class="item-card-actions">
+                        <form method="post" th:action="@{/health/doses/log}">
+                            <input type="hidden" name="medicineId" th:value="${dose.medicineId}">
+                            <input type="hidden" name="scheduledTime" th:value="${dose.scheduledTimeFormatted}">
+                            <input type="hidden" name="status" value="TAKEN">
+                            <button type="submit" class="btn btn-sm btn-checkin">Taken</button>
+                        </form>
+                        <form method="post" th:action="@{/health/doses/log}">
+                            <input type="hidden" name="medicineId" th:value="${dose.medicineId}">
+                            <input type="hidden" name="scheduledTime" th:value="${dose.scheduledTimeFormatted}">
+                            <input type="hidden" name="status" value="MISSED">
+                            <button type="submit" class="btn btn-sm btn-secondary">Missed</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Forms Row: Add Medicine & Add Doctor Appointment -->
+            <section class="section-block health-two-col">
+                <!-- Add Medicine Form -->
+                <div>
+                    <div class="section-header">
+                        <h3 class="section-title">Add Medicine</h3>
+                    </div>
+                    <div class="form-card">
+                        <form method="post" th:action="@{/health/medicines}">
+                            <div class="form-row">
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="medName">Medicine Name *</label>
+                                    <input class="form-input" type="text" id="medName" name="name"
+                                           placeholder="e.g. Vitamin D3" required maxlength="150">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="dosage">Dosage</label>
+                                    <input class="form-input" type="text" id="dosage" name="dosage"
+                                           placeholder="e.g. 1000 IU" maxlength="100">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="scheduleTimes">Schedule Times (24h HH:mm) *</label>
+                                    <input class="form-input" type="text" id="scheduleTimes" name="scheduleTimes"
+                                           placeholder="e.g. 08:00, 20:00" required maxlength="100">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="foodInstruction">Food Instruction</label>
+                                    <select class="form-input" id="foodInstruction" name="foodInstruction">
+                                        <option th:each="fi : ${foodInstructions}"
+                                                th:value="${fi.name()}"
+                                                th:text="${fi.displayName}">After Food</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="startDate">Start Date</label>
+                                    <input class="form-input" type="date" id="startDate" name="startDate"
+                                           th:value="${todayDate}">
+                                </div>
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="endDate">End Date (Optional)</label>
+                                    <input class="form-input" type="date" id="endDate" name="endDate">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="medNotes">Notes</label>
+                                <input class="form-input" type="text" id="medNotes" name="notes"
+                                       placeholder="Optional personal notes" maxlength="500">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Add Medicine</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Add Doctor Appointment Form -->
+                <div>
+                    <div class="section-header">
+                        <h3 class="section-title">Add Doctor Appointment</h3>
+                    </div>
+                    <div class="form-card">
+                        <form method="post" th:action="@{/health/appointments}">
+                            <div class="form-row">
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="doctorName">Doctor Name *</label>
+                                    <input class="form-input" type="text" id="doctorName" name="doctorName"
+                                           placeholder="e.g. Dr. Patel" required maxlength="150">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="specialty">Specialty</label>
+                                    <input class="form-input" type="text" id="specialty" name="specialty"
+                                           placeholder="e.g. General" maxlength="100">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="appointmentDateTime">Date &amp; Time *</label>
+                                    <input class="form-input" type="datetime-local" id="appointmentDateTime"
+                                           name="appointmentDateTime" required>
+                                </div>
+                                <div class="form-group form-group-grow">
+                                    <label class="form-label" for="location">Location / Clinic</label>
+                                    <input class="form-input" type="text" id="location" name="location"
+                                           placeholder="e.g. City Clinic, Room 204" maxlength="200">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="apptNotes">Notes</label>
+                                <input class="form-input" type="text" id="apptNotes" name="notes"
+                                       placeholder="Questions to ask, prep notes..." maxlength="500">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Schedule Appointment</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Medicines & Appointments Lists -->
+            <section class="section-block health-two-col">
+                <!-- Active & Paused Medicines -->
+                <div>
+                    <div class="section-header">
+                        <h3 class="section-title">Your Medicines</h3>
+                    </div>
+                    <div th:if="${#lists.isEmpty(medicines)}" class="empty-state">
+                        <span class="empty-icon">📋</span>
+                        <p>No medicines added yet.</p>
+                    </div>
+                    <div th:each="med : ${medicines}" class="item-card"
+                         th:classappend="${!med.active} ? ' item-card-purchased' : ''">
+                        <div class="item-card-left">
+                            <div class="item-card-title">
+                                <span th:text="${med.name}">Medicine</span>
+                                <span th:if="${med.dosage}" class="badge badge-category" th:text="${med.dosage}">Dosage</span>
+                                <span th:if="${med.active}" class="badge badge-taken">Active</span>
+                                <span th:if="${!med.active}" class="badge badge-paused">Paused</span>
+                            </div>
+                            <div class="item-card-meta">
+                                <span th:text="${'Times: ' + med.scheduleTimes}">08:00</span>
+                                <span>&middot;</span>
+                                <span th:text="${med.foodInstruction.displayName}">Anytime</span>
+                                <span>&middot;</span>
+                                <span th:text="${'From ' + med.startDate + (med.endDate != null ? ' to ' + med.endDate : '')}">Dates</span>
+                            </div>
+                            <div th:if="${med.notes}" class="item-card-desc" th:text="${med.notes}">Notes</div>
+                        </div>
+                        <div class="item-card-actions">
+                            <form method="post" th:action="@{/health/medicines/{id}/toggle(id=${med.id})}">
+                                <button type="submit" class="btn btn-sm btn-secondary"
+                                        th:text="${med.active} ? 'Pause' : 'Resume'">Pause</button>
+                            </form>
+                            <form method="post" th:action="@{/health/medicines/{id}/delete(id=${med.id})}"
+                                  class="delete-medicine-form">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Doctor Appointments -->
+                <div>
+                    <div class="section-header">
+                        <h3 class="section-title">Doctor Appointments</h3>
+                    </div>
+                    <div th:if="${#lists.isEmpty(appointments)}" class="empty-state">
+                        <span class="empty-icon">🩺</span>
+                        <p>No doctor appointments scheduled.</p>
+                    </div>
+                    <div th:each="appt : ${appointments}" class="item-card">
+                        <div class="item-card-left">
+                            <div class="item-card-title">
+                                <span th:text="${appt.doctorName}">Dr. Name</span>
+                                <span th:if="${appt.specialty}" class="badge badge-category" th:text="${appt.specialty}">Specialty</span>
+                                <span class="badge"
+                                      th:classappend="${appt.status.name() == 'SCHEDULED'} ? 'badge-scheduled' : (${appt.status.name() == 'COMPLETED'} ? 'badge-taken' : 'badge-cancelled')"
+                                      th:text="${appt.status.displayName}">Scheduled</span>
+                            </div>
+                            <div class="item-card-meta">
+                                <span th:text="${#temporals.format(appt.appointmentDateTime, 'MMM d, yyyy · HH:mm')}">Date</span>
+                                <span th:if="${appt.location}" th:text="${'· ' + appt.location}">Location</span>
+                            </div>
+                            <div th:if="${appt.notes}" class="item-card-desc" th:text="${appt.notes}">Notes</div>
+                        </div>
+                        <div class="item-card-actions">
+                            <form method="post" th:action="@{/health/appointments/{id}/status(id=${appt.id})}" class="inline-form">
+                                <select name="status" class="form-input input-sm">
+                                    <option th:each="s : ${appointmentStatuses}"
+                                            th:value="${s.name()}"
+                                            th:text="${s.displayName}"
+                                            th:selected="${s == appt.status}">Status</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-secondary">Save</button>
+                            </form>
+                            <form method="post" th:action="@{/health/appointments/{id}/delete(id=${appt.id})}"
+                                  class="delete-appt-form">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Dose History -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Recent Dose History</h3>
+                    <span class="section-caption">Persisted log of taken and missed doses</span>
+                </div>
+                <div th:if="${#lists.isEmpty(recentLogs)}" class="empty-state">
+                    <span class="empty-icon">📜</span>
+                    <p>No dose history logged yet.</p>
+                </div>
+                <div th:each="log : ${recentLogs}" class="item-card">
+                    <div class="item-card-left">
+                        <div class="item-card-title">
+                            <span th:text="${log.medicine.name}">Medicine</span>
+                            <span class="badge"
+                                  th:classappend="${log.status.name() == 'TAKEN'} ? 'badge-taken' : 'badge-missed'"
+                                  th:text="${log.status.displayName}">Taken</span>
+                        </div>
+                        <div class="item-card-meta">
+                            <span th:text="${log.doseDate + ' at ' + #temporals.format(log.scheduledTime, 'HH:mm')}">Date</span>
+                            <span th:text="${'· Logged ' + #temporals.format(log.loggedAt, 'MMM d, HH:mm')}">Logged</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Future Placeholder: Health Records & Prescriptions -->
+            <section class="section-block">
+                <div class="architecture-card">
+                    <div class="architecture-header">
+                        <div>
+                            <h3 class="architecture-title">Health Records &amp; Prescriptions</h3>
+                            <p class="architecture-sub">Future enhancement: upload prescription PDFs, lab reports, and track water, sleep &amp; activity logs here.</p>
+                        </div>
+                        <span class="badge badge-upcoming">Coming Soon</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script th:src="@{/js/health.js}"></script>
+</body>
+</html>

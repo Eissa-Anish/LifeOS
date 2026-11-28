@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS &bull; Journal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar('journal')}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar('Personal Journal')}"></div>
+
+        <main class="content-container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- New Entry Form -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">New Journal Entry</h3>
+                </div>
+                <div class="form-card">
+                    <form method="post" th:action="@{/journal}">
+                        <div class="form-row">
+                            <div class="form-group form-group-grow">
+                                <label class="form-label" for="title">Title *</label>
+                                <input class="form-input" type="text" id="title" name="title"
+                                       placeholder="Entry title" required maxlength="200">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="mood">Mood</label>
+                                <select class="form-input" id="mood" name="mood">
+                                    <option value="">— Select mood —</option>
+                                    <option value="😊 Happy">😊 Happy</option>
+                                    <option value="😔 Sad">😔 Sad</option>
+                                    <option value="😤 Stressed">😤 Stressed</option>
+                                    <option value="😌 Calm">😌 Calm</option>
+                                    <option value="🤩 Excited">🤩 Excited</option>
+                                    <option value="🤔 Reflective">🤔 Reflective</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="entryDate">Date</label>
+                                <input class="form-input" type="date" id="entryDate" name="entryDate"
+                                       th:value="${today}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="content">Content</label>
+                            <textarea class="form-input form-textarea" id="content" name="content"
+                                      placeholder="Write your thoughts here..." rows="5"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Entry</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Journal Entries -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Past Entries</h3>
+                </div>
+
+                <div th:if="${entries.empty}" class="empty-state">
+                    <span class="empty-icon">📖</span>
+                    <p>No journal entries yet. Write your first entry above.</p>
+                </div>
+
+                <div th:each="entry : ${entries}" class="item-card journal-card">
+                    <div class="item-card-left">
+                        <div class="item-card-title">
+                            <span th:text="${entry.title}">Title</span>
+                            <span th:if="${entry.mood}" class="badge badge-mood" th:text="${entry.mood}">Mood</span>
+                        </div>
+                        <div class="item-card-meta">
+                            <span th:text="${entry.entryDate}">Date</span>
+                        </div>
+                        <div th:if="${entry.content}" class="journal-preview"
+                             th:text="${#strings.length(entry.content) > 220 ? #strings.substring(entry.content, 0, 220) + '...' : entry.content}">Content</div>
+                    </div>
+                    <div class="item-card-actions">
+                        <form method="post" th:action="@{/journal/{id}/delete(id=${entry.id})}"
+                              onsubmit="return confirm('Delete this journal entry?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

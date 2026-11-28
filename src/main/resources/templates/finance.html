@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS &bull; Finance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar('finance')}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar('Finance & Budgeting')}"></div>
+
+        <main class="content-container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- Finance Summary Cards -->
+            <section class="section-block">
+                <div class="finance-summary-row">
+                    <div class="finance-card finance-card-balance">
+                        <div class="finance-card-label">Net Balance</div>
+                        <div class="finance-card-amount" th:text="${'$' + #numbers.formatDecimal(netBalance, 1, 2)}">$0.00</div>
+                    </div>
+                    <div class="finance-card finance-card-income">
+                        <div class="finance-card-label">Total Income</div>
+                        <div class="finance-card-amount" th:text="${'$' + #numbers.formatDecimal(totalIncome, 1, 2)}">$0.00</div>
+                    </div>
+                    <div class="finance-card finance-card-expense">
+                        <div class="finance-card-label">Total Expenses</div>
+                        <div class="finance-card-amount" th:text="${'$' + #numbers.formatDecimal(totalExpenses, 1, 2)}">$0.00</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Transaction Form -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Add Transaction</h3>
+                </div>
+                <div class="form-card">
+                    <form method="post" th:action="@{/finance}">
+                        <div class="form-row">
+                            <div class="form-group form-group-grow">
+                                <label class="form-label" for="title">Title *</label>
+                                <input class="form-input" type="text" id="title" name="title"
+                                       placeholder="e.g. Grocery shopping" required maxlength="150">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="amount">Amount *</label>
+                                <input class="form-input" type="number" id="amount" name="amount"
+                                       step="0.01" min="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="type">Type *</label>
+                                <select class="form-input" id="type" name="type" required>
+                                    <option th:each="t : ${transactionTypes}" th:value="${t.name()}" th:text="${t.displayName}">Type</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="category">Category</label>
+                                <input class="form-input" type="text" id="category" name="category"
+                                       placeholder="e.g. Food, Rent" maxlength="100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="transactionDate">Date</label>
+                                <input class="form-input" type="date" id="transactionDate" name="transactionDate">
+                            </div>
+                            <div class="form-group form-group-action">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary">Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Transaction History -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Transaction History</h3>
+                </div>
+
+                <div th:if="${transactions.empty}" class="empty-state">
+                    <span class="empty-icon">💳</span>
+                    <p>No transactions yet. Add your first income or expense above.</p>
+                </div>
+
+                <div th:each="tx : ${transactions}" class="item-card">
+                    <div class="item-card-left">
+                        <div class="item-card-title" th:text="${tx.title}">Title</div>
+                        <div class="item-card-meta">
+                            <span th:if="${tx.category}" class="badge badge-category" th:text="${tx.category}">Category</span>
+                            <span th:text="${tx.transactionDate}">Date</span>
+                        </div>
+                    </div>
+                    <div class="item-card-right">
+                        <span class="transaction-amount"
+                              th:classappend="${tx.type.name() == 'INCOME'} ? 'amount-income' : 'amount-expense'"
+                              th:text="${(tx.type.name() == 'INCOME' ? '+' : '-') + '$' + #numbers.formatDecimal(tx.amount, 1, 2)}">$0.00</span>
+                        <span class="badge" th:classappend="${tx.type.name() == 'INCOME'} ? 'badge-income' : 'badge-expense'"
+                              th:text="${tx.type.displayName}">Type</span>
+                        <form method="post" th:action="@{/finance/{id}/delete(id=${tx.id})}"
+                              onsubmit="return confirm('Delete this transaction?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS &bull; Settings</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar('settings')}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar('Settings & Preferences')}"></div>
+
+        <main class="content-container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">User Profile</h3>
+                    <span class="section-caption">Personalize your LifeOS workspace</span>
+                </div>
+                <div class="form-card">
+                    <form method="post" th:action="@{/settings/profile}">
+                        <div class="form-group">
+                            <label class="form-label" for="displayName">Display Name</label>
+                            <input class="form-input" type="text" id="displayName" name="displayName"
+                                   th:value="${profile.displayName}" placeholder="Your name" required maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="workspaceTitle">Workspace Title</label>
+                            <input class="form-input" type="text" id="workspaceTitle" name="workspaceTitle"
+                                   th:value="${profile.workspaceTitle}" placeholder="e.g. Personal Workspace" required maxlength="150">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">System Info</h3>
+                </div>
+                <div class="architecture-card">
+                    <div class="tech-pills-row">
+                        <span class="tech-tag">Java 21 LTS</span>
+                        <span class="tech-tag">Spring Boot 4.2</span>
+                        <span class="tech-tag">MySQL 8</span>
+                        <span class="tech-tag">Spring Data JPA</span>
+                        <span class="tech-tag">Thymeleaf</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

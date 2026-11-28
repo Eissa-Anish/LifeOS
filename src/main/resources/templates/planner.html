@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planner &amp; Tasks &bull; LifeOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <!-- Reusable Sidebar -->
+    <div th:replace="~{layout/fragments :: sidebar('planner')}"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+        <!-- Reusable Top Navigation -->
+        <div th:replace="~{layout/fragments :: topbar('Planner & Tasks')}"></div>
+
+        <main class="content-container">
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" role="alert">
+                <span th:text="${successMessage}">Action completed.</span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-error" role="alert">
+                <span th:text="${errorMessage}">An error occurred.</span>
+            </div>
+
+            <!-- Planner Header & Summary Stats -->
+            <section class="planner-header-bar">
+                <div class="planner-stats-row">
+                    <div class="stat-pill">
+                        <span class="stat-label">Total</span>
+                        <span class="stat-value" th:text="${totalCount}">0</span>
+                    </div>
+                    <div class="stat-pill stat-pill-pending">
+                        <span class="stat-label">Pending</span>
+                        <span class="stat-value" th:text="${pendingCount}">0</span>
+                    </div>
+                    <div class="stat-pill stat-pill-completed">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" th:text="${completedCount}">0</span>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs" role="tablist">
+                    <a th:href="@{/planner(filter='all')}"
+                       th:classappend="${activeFilter == 'all'} ? 'active' : ''"
+                       class="filter-tab">All</a>
+                    <a th:href="@{/planner(filter='pending')}"
+                       th:classappend="${activeFilter == 'pending'} ? 'active' : ''"
+                       class="filter-tab">Pending</a>
+                    <a th:href="@{/planner(filter='completed')}"
+                       th:classappend="${activeFilter == 'completed'} ? 'active' : ''"
+                       class="filter-tab">Completed</a>
+                </div>
+            </section>
+
+            <div class="planner-grid">
+                <!-- Left Column: Create Task Form -->
+                <section class="planner-form-card">
+                    <h2 class="panel-title">Create New Task</h2>
+                    <p class="panel-subtitle">Add a task with priority and due date to stay on track.</p>
+
+                    <form th:action="@{/planner/tasks}" method="post" class="task-form">
+                        <input type="hidden" name="filter" th:value="${activeFilter}">
+
+                        <div class="form-group">
+                            <label for="create-title" class="form-label">Title <span class="required-star">*</span></label>
+                            <input type="text" id="create-title" name="title" class="form-control"
+                                   placeholder="e.g., Review weekly budget" maxlength="150" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="create-description" class="form-label">Description</label>
+                            <textarea id="create-description" name="description" class="form-control form-textarea"
+                                      rows="3" placeholder="Optional notes or details..."></textarea>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="create-due-date" class="form-label">Due Date</label>
+                                <input type="date" id="create-due-date" name="dueDate" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="create-priority" class="form-label">Priority</label>
+                                <select id="create-priority" name="priority" class="form-control">
+                                    <option th:each="p : ${priorities}"
+                                            th:value="${p.name()}"
+                                            th:text="${p.label}"
+                                            th:selected="${p.name() == 'MEDIUM'}">Medium</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full">+ Add Task</button>
+                    </form>
+                </section>
+
+                <!-- Right Column: Task List -->
+                <section class="planner-list-section">
+                    <div th:if="${#lists.isEmpty(tasks)}" class="empty-state-card">
+                        <div class="empty-state-icon">📋</div>
+                        <h3 class="empty-state-title">No tasks found</h3>
+                        <p class="empty-state-text" th:if="${activeFilter == 'all'}">
+                            You have no tasks yet. Create your first task using the form on the left.
+                        </p>
+                        <p class="empty-state-text" th:if="${activeFilter == 'pending'}">
+                            All caught up! There are no pending tasks right now.
+                        </p>
+                        <p class="empty-state-text" th:if="${activeFilter == 'completed'}">
+                            No completed tasks yet. Mark a task as completed to see it here.
+                        </p>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(tasks)}" class="task-list">
+                        <article th:each="task : ${tasks}"
+                                 class="task-item"
+                                 th:classappend="${task.completed} ? 'task-completed' : (${task.overdue} ? 'task-overdue' : (${task.dueToday} ? 'task-due-today' : ''))">
+
+                            <!-- Completion Toggle -->
+                            <form th:action="@{/planner/tasks/{id}/toggle(id=${task.id})}" method="post" class="task-toggle-form">
+                                <input type="hidden" name="filter" th:value="${activeFilter}">
+                                <button type="submit"
+                                        class="task-checkbox-btn"
+                                        th:classappend="${task.completed} ? 'checked' : ''"
+                                        th:title="${task.completed} ? 'Mark as pending' : 'Mark as completed'"
+                                        th:attr="aria-label=${task.completed} ? 'Mark as pending' : 'Mark as completed'">
+                                    <span th:if="${task.completed}">✓</span>
+                                </button>
+                            </form>
+
+                            <!-- Task Content -->
+                            <div class="task-body">
+                                <div class="task-top-row">
+                                    <h3 class="task-title" th:text="${task.title}">Task Title</h3>
+                                    <div class="task-badges">
+                                        <!-- Priority Badge -->
+                                        <span class="priority-badge"
+                                              th:classappend="'priority-' + ${#strings.toLowerCase(task.priority.name())}"
+                                              th:text="${task.priority.label}">Medium</span>
+
+                                        <!-- Due Status Indicator -->
+                                        <span th:if="${task.completed}" class="due-badge due-completed">Completed</span>
+                                        <span th:if="${task.overdue}" class="due-badge due-overdue">Overdue</span>
+                                        <span th:if="${task.dueToday}" class="due-badge due-today">Due Today</span>
+                                        <span th:if="${task.upcoming}" class="due-badge due-upcoming">Upcoming</span>
+                                    </div>
+                                </div>
+
+                                <p th:if="${task.description != null and !#strings.isEmpty(task.description)}"
+                                   class="task-desc"
+                                   th:text="${task.description}">Task description</p>
+
+                                <div class="task-meta-row">
+                                    <span th:if="${task.dueDate != null}" class="task-due-date">
+                                        📅 Due: <strong th:text="${#temporals.format(task.dueDate, 'MMM d, yyyy')}">Nov 27, 2026</strong>
+                                    </span>
+                                    <span th:if="${task.dueDate == null}" class="task-due-date text-muted">
+                                        No due date
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Task Actions -->
+                            <div class="task-actions">
+                                <button type="button"
+                                        class="btn-icon-action btn-edit-task"
+                                        title="Edit task"
+                                        th:attr="data-id=${task.id},
+                                                 data-title=${task.title},
+                                                 data-description=${task.description != null ? task.description : ''},
+                                                 data-duedate=${task.dueDate != null ? #temporals.format(task.dueDate, 'yyyy-MM-dd') : ''},
+                                                 data-priority=${task.priority.name()}">
+                                    ✏️
+                                </button>
+
+                                <form th:action="@{/planner/tasks/{id}/delete(id=${task.id})}" method="post" class="task-delete-form">
+                                    <input type="hidden" name="filter" th:value="${activeFilter}">
+                                    <button type="submit" class="btn-icon-action btn-delete-task" title="Delete task">
+                                        🗑️
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editTaskModal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog" role="dialog" aria-labelledby="editModalTitle">
+            <div class="modal-header">
+                <h3 id="editModalTitle" class="modal-title">Edit Task</h3>
+                <button type="button" id="closeEditModal" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="editTaskForm" method="post" class="task-form">
+                <input type="hidden" name="filter" th:value="${activeFilter}">
+
+                <div class="form-group">
+                    <label for="edit-title" class="form-label">Title <span class="required-star">*</span></label>
+                    <input type="text" id="edit-title" name="title" class="form-control" maxlength="150" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-description" class="form-label">Description</label>
+                    <textarea id="edit-description" name="description" class="form-control form-textarea" rows="3"></textarea>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="edit-due-date" class="form-label">Due Date</label>
+                        <input type="date" id="edit-due-date" name="dueDate" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-priority" class="form-label">Priority</label>
+                        <select id="edit-priority" name="priority" class="form-control">
+                            <option th:each="p : ${priorities}"
+                                    th:value="${p.name()}"
+                                    th:text="${p.label}">Medium</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancelEditModal" class="btn btn-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/planner.js}"></script>
+</body>
+</html>

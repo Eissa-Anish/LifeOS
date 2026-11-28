@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS &bull; Travel</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar('travel')}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar('Travel & Exploration')}"></div>
+
+        <main class="content-container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- Add Trip Form -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Plan a New Trip</h3>
+                </div>
+                <div class="form-card">
+                    <form method="post" th:action="@{/travel}">
+                        <div class="form-row">
+                            <div class="form-group form-group-grow">
+                                <label class="form-label" for="destination">Destination *</label>
+                                <input class="form-input" type="text" id="destination" name="destination"
+                                       placeholder="e.g. Tokyo, Japan" required maxlength="150">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="status">Status</label>
+                                <select class="form-input" id="status" name="status">
+                                    <option th:each="s : ${tripStatuses}" th:value="${s.name()}" th:text="${s.displayName}">Status</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="startDate">Start Date</label>
+                                <input class="form-input" type="date" id="startDate" name="startDate">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="endDate">End Date</label>
+                                <input class="form-input" type="date" id="endDate" name="endDate">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="budget">Budget ($)</label>
+                                <input class="form-input" type="number" id="budget" name="budget"
+                                       step="0.01" min="0" placeholder="Optional">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="notes">Notes</label>
+                            <textarea class="form-input form-textarea" id="notes" name="notes"
+                                      placeholder="Packing list, reminders..." rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Add Trip</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Trips List -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Your Trips</h3>
+                </div>
+
+                <div th:if="${trips.empty}" class="empty-state">
+                    <span class="empty-icon">✈️</span>
+                    <p>No trips yet. Plan your first adventure above!</p>
+                </div>
+
+                <div th:each="trip : ${trips}" class="item-card">
+                    <div class="item-card-left">
+                        <div class="item-card-title">
+                            <span th:text="${trip.destination}">Destination</span>
+                            <span class="badge"
+                                  th:classappend="${trip.status.name() == 'PLANNED'} ? 'badge-planned' : (${trip.status.name() == 'BOOKED'} ? 'badge-booked' : 'badge-completed-trip')"
+                                  th:text="${trip.status.displayName}">Status</span>
+                        </div>
+                        <div class="item-card-meta">
+                            <span th:if="${trip.startDate}" th:text="${trip.startDate + ' → ' + (trip.endDate != null ? trip.endDate : '?')}">Dates</span>
+                            <span th:if="${trip.budget}" th:text="${'Budget: $' + #numbers.formatDecimal(trip.budget, 1, 2)}">Budget</span>
+                        </div>
+                        <div th:if="${trip.notes}" class="item-card-desc" th:text="${trip.notes}">Notes</div>
+                    </div>
+                    <div class="item-card-actions">
+                        <form method="post" th:action="@{/travel/{id}/delete(id=${trip.id})}"
+                              onsubmit="return confirm('Delete this trip?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>
