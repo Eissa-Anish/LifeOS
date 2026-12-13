@@ -48,7 +48,7 @@
                                 <input class="form-input" type="date" id="endDate" name="endDate">
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="budget">Budget ($)</label>
+                                <label class="form-label" for="budget">Budget (₹)</label>
                                 <input class="form-input" type="number" id="budget" name="budget"
                                        step="0.01" min="0" placeholder="Optional">
                             </div>
@@ -86,7 +86,7 @@
                         </div>
                         <div class="item-card-meta">
                             <span th:if="${trip.startDate}" th:text="${trip.startDate + ' → ' + (trip.endDate != null ? trip.endDate : '?')}">Dates</span>
-                            <span th:if="${trip.budget}" th:text="${'Budget: $' + #numbers.formatDecimal(trip.budget, 1, 2)}">Budget</span>
+                            <span th:if="${trip.budget}" th:text="${'Budget: ₹' + #numbers.formatDecimal(trip.budget, 1, 2)}">Budget</span>
                         </div>
                         <div th:if="${trip.notes}" class="item-card-desc" th:text="${trip.notes}">Notes</div>
                     </div>

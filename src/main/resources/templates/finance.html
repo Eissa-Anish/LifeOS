@@ -23,15 +23,15 @@
                 <div class="finance-summary-row">
                     <div class="finance-card finance-card-balance">
                         <div class="finance-card-label">Net Balance</div>
-                        <div class="finance-card-amount" th:text="${'$' + #numbers.formatDecimal(netBalance, 1, 2)}">$0.00</div>
+                        <div class="finance-card-amount" th:text="${netBalance.signum() < 0 ? '-₹' + #numbers.formatDecimal(netBalance.abs(), 1, 2) : '₹' + #numbers.formatDecimal(netBalance, 1, 2)}">₹0.00</div>
                     </div>
                     <div class="finance-card finance-card-income">
                         <div class="finance-card-label">Total Income</div>
-                        <div class="finance-card-amount" th:text="${'$' + #numbers.formatDecimal(totalIncome, 1, 2)}">$0.00</div>
+                        <div class="finance-card-amount" th:text="${'₹' + #numbers.formatDecimal(totalIncome, 1, 2)}">₹0.00</div>
                     </div>
                     <div class="finance-card finance-card-expense">
                         <div class="finance-card-label">Total Expenses</div>
-                        <div class="finance-card-amount" th:text="${'$' + #numbers.formatDecimal(totalExpenses, 1, 2)}">$0.00</div>
+                        <div class="finance-card-amount" th:text="${'₹' + #numbers.formatDecimal(totalExpenses, 1, 2)}">₹0.00</div>
                     </div>
                 </div>
             </section>
@@ -102,7 +102,7 @@
                     <div class="item-card-right">
                         <span class="transaction-amount"
                               th:classappend="${tx.type.name() == 'INCOME'} ? 'amount-income' : 'amount-expense'"
-                              th:text="${(tx.type.name() == 'INCOME' ? '+' : '-') + '$' + #numbers.formatDecimal(tx.amount, 1, 2)}">$0.00</span>
+                              th:text="${(tx.type.name() == 'INCOME' ? '+' : '-') + '₹' + #numbers.formatDecimal(tx.amount, 1, 2)}">₹0.00</span>
                         <span class="badge" th:classappend="${tx.type.name() == 'INCOME'} ? 'badge-income' : 'badge-expense'"
                               th:text="${tx.type.displayName}">Type</span>
                         <form method="post" th:action="@{/finance/{id}/delete(id=${tx.id})}"

@@ -64,7 +64,7 @@
                                        placeholder="e.g. Tech" maxlength="100">
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="estimatedPrice">Est. Price ($)</label>
+                                <label class="form-label" for="estimatedPrice">Est. Price (₹)</label>
                                 <input class="form-input" type="number" id="estimatedPrice" name="estimatedPrice"
                                        step="0.01" min="0" placeholder="Optional">
                             </div>
@@ -118,7 +118,7 @@
                         </div>
                         <div class="item-card-meta">
                             <span th:if="${item.category}" class="badge badge-category" th:text="${item.category}">Category</span>
-                            <span th:if="${item.estimatedPrice}" th:text="${'~$' + #numbers.formatDecimal(item.estimatedPrice, 1, 2)}">Price</span>
+                            <span th:if="${item.estimatedPrice}" th:text="${'~₹' + #numbers.formatDecimal(item.estimatedPrice, 1, 2)}">Price</span>
                         </div>
                         <div th:if="${item.notes}" class="item-card-desc" th:text="${item.notes}">Notes</div>
                     </div>

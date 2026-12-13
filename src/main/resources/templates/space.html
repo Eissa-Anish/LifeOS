@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${space.name + ' • LifeOS'}">Space &bull; LifeOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-layout">
+
+    <div th:replace="~{layout/fragments :: sidebar(${activePage})}"></div>
+
+    <div class="main-wrapper">
+        <div th:replace="~{layout/fragments :: topbar(${space.name})}"></div>
+
+        <main class="content-container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- Space Header Card -->
+            <section class="space-hero-card" th:style="'background-color:' + ${space.accentColor}">
+                <div class="space-hero-main">
+                    <div class="space-hero-badge" th:text="${space.initial}">S</div>
+                    <div class="space-hero-text">
+                        <h2 class="space-hero-title" th:text="${space.name}">Space Name</h2>
+                        <p class="space-hero-desc" th:if="${space.description}" th:text="${space.description}">Description</p>
+                        <p class="space-hero-meta" th:text="${doneItems + ' / ' + totalItems + ' items done'}">0 / 0 items done</p>
+                    </div>
+                </div>
+                <div class="space-hero-actions">
+                    <button type="button" id="openEditSpaceBtn" class="btn btn-secondary">Edit Space</button>
+                    <form method="post" th:action="@{/spaces/{id}/delete(id=${space.id})}" class="delete-space-form">
+                        <button type="submit" class="btn btn-danger-pill">Delete Space</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Add Item Form -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Add Item</h3>
+                </div>
+                <div class="form-card">
+                    <form method="post" th:action="@{/spaces/{id}/items(id=${space.id})}">
+                        <div class="form-row">
+                            <div class="form-group form-group-grow">
+                                <label class="form-label" for="space-item-title">Title *</label>
+                                <input class="form-input" type="text" id="space-item-title" name="title"
+                                       placeholder="What do you want to track here?" required maxlength="150">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="space-item-content">Content (Optional)</label>
+                            <textarea class="form-input form-textarea" id="space-item-content" name="content"
+                                      rows="2" placeholder="Notes, links, or details..."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">+ Add Item</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Space Items List -->
+            <section class="section-block">
+                <div class="section-header">
+                    <h3 class="section-title">Items</h3>
+                </div>
+
+                <div th:if="${#lists.isEmpty(items)}" class="empty-state">
+                    <span class="empty-icon">✨</span>
+                    <p>No items in this space yet. Add your first item above!</p>
+                </div>
+
+                <div th:each="item : ${items}" class="item-card"
+                     th:classappend="${item.done} ? ' item-card-purchased' : ''">
+                    <div class="item-card-left">
+                        <div class="item-card-title" th:classappend="${item.done} ? ' item-strikethrough' : ''">
+                            <span th:text="${item.title}">Item Title</span>
+                            <span th:if="${item.done}" class="badge badge-taken">Done</span>
+                        </div>
+                        <div th:if="${item.content}" class="item-card-desc space-item-content" th:text="${item.content}">Content</div>
+                        <div class="item-card-meta">
+                            <span th:text="${'Updated ' + #temporals.format(item.updatedAt, 'MMM d, yyyy · HH:mm')}">Updated</span>
+                        </div>
+                    </div>
+                    <div class="item-card-actions">
+                        <form method="post" th:action="@{/spaces/{id}/items/{itemId}/toggle(id=${space.id},itemId=${item.id})}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${item.done} ? 'btn-secondary' : 'btn-checkin'"
+                                    th:text="${item.done} ? 'Undo' : 'Mark Done'">Mark Done</button>
+                        </form>
+                        <button type="button" class="btn btn-sm btn-secondary btn-edit-space-item"
+                                th:attr="data-space-id=${space.id},
+                                         data-item-id=${item.id},
+                                         data-title=${item.title},
+                                         data-content=${item.content != null ? item.content : ''}">Edit</button>
+                        <form method="post" th:action="@{/spaces/{id}/items/{itemId}/delete(id=${space.id},itemId=${item.id})}"
+                              class="delete-space-item-form">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Space Modal -->
+    <div id="editSpaceModal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog" role="dialog" aria-labelledby="editSpaceModalTitle">
+            <div class="modal-header">
+                <h3 id="editSpaceModalTitle" class="modal-title">Edit Space</h3>
+                <button type="button" id="closeEditSpaceModal" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <form method="post" th:action="@{/spaces/{id}/update(id=${space.id})}" class="task-form">
+                <div class="form-group">
+                    <label for="edit-space-name" class="form-label">Space Name <span class="required-star">*</span></label>
+                    <input type="text" id="edit-space-name" name="name" class="form-control"
+                           th:value="${space.name}" maxlength="40" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Accent Colour <span class="required-star">*</span></label>
+                    <div class="space-color-picker">
+                        <label th:each="c : ${spaceColors}" class="color-swatch-option" th:title="${c.label}">
+                            <input type="radio" name="accentColor" th:value="${c.hex}"
+                                   th:checked="${#strings.equalsIgnoreCase(c.hex, space.accentColor)}" required>
+                            <span class="color-swatch" th:style="'background-color:' + ${c.hex}"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-space-desc" class="form-label">Description (Optional)</label>
+                    <textarea id="edit-space-desc" name="description" class="form-control form-textarea"
+                              rows="2" maxlength="200" th:text="${space.description}"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancelEditSpaceModal" class="btn btn-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Space Item Modal -->
+    <div id="editSpaceItemModal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog" role="dialog" aria-labelledby="editSpaceItemModalTitle">
+            <div class="modal-header">
+                <h3 id="editSpaceItemModalTitle" class="modal-title">Edit Item</h3>
+                <button type="button" id="closeEditSpaceItemModal" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <form id="editSpaceItemForm" method="post" class="task-form">
+                <div class="form-group">
+                    <label for="edit-item-title" class="form-label">Title <span class="required-star">*</span></label>
+                    <input type="text" id="edit-item-title" name="title" class="form-control" maxlength="150" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-item-content" class="form-label">Content (Optional)</label>
+                    <textarea id="edit-item-content" name="content" class="form-control form-textarea" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelEditSpaceItemModal" class="btn btn-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

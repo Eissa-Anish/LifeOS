@@ -6,7 +6,8 @@
 <body>
 
     <!-- Sidebar Fragment -->
-    <aside th:fragment="sidebar(activePage)" class="sidebar">
+    <th:block th:fragment="sidebar(activePage)">
+    <aside class="sidebar">
         <div class="sidebar-brand">
             <div class="brand-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -67,6 +68,23 @@
                 <span class="nav-text">Wishlist</span>
             </a>
 
+            <div class="nav-section-label">MY SPACES</div>
+            <div th:if="${#lists.isEmpty(userSpaces)}" class="sidebar-spaces-empty">
+                No spaces yet
+            </div>
+            <a th:each="sp : ${userSpaces}"
+               th:href="@{/spaces/{id}(id=${sp.id})}"
+               th:title="${sp.name}"
+               th:classappend="${activePage == 'space-' + sp.id} ? 'active' : ''"
+               class="nav-link sidebar-space-link">
+                <span class="sidebar-space-badge" th:style="'background-color:' + ${sp.accentColor}" th:text="${sp.initial}">S</span>
+                <span class="nav-text sidebar-space-name" th:text="${sp.name}">Space</span>
+            </a>
+            <button type="button" id="openAddSpaceBtn" class="nav-link add-space-btn">
+                <span class="nav-icon">+</span>
+                <span class="nav-text">Add a Space</span>
+            </button>
+
             <div class="nav-section-label">SYSTEM</div>
             <a th:href="@{/settings}" th:classappend="${activePage == 'settings'} ? 'active' : ''" class="nav-link">
                 <span class="nav-icon">⚙️</span>
@@ -81,6 +99,46 @@
             </div>
         </div>
     </aside>
+
+    <!-- Global Add Space Modal -->
+    <div id="addSpaceModal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog" role="dialog" aria-labelledby="addSpaceModalTitle">
+            <div class="modal-header">
+                <h3 id="addSpaceModalTitle" class="modal-title">Add a Space</h3>
+                <button type="button" id="closeAddSpaceModal" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <form method="post" th:action="@{/spaces}" class="task-form">
+                <div class="form-group">
+                    <label for="new-space-name" class="form-label">Space Name <span class="required-star">*</span></label>
+                    <input type="text" id="new-space-name" name="name" class="form-control"
+                           placeholder="e.g., Woodwork, Side Project" maxlength="40" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Accent Colour <span class="required-star">*</span></label>
+                    <div class="space-color-picker">
+                        <label th:each="c, iter : ${spaceColors}" class="color-swatch-option" th:title="${c.label}">
+                            <input type="radio" name="accentColor" th:value="${c.hex}" th:checked="${iter.first}" required>
+                            <span class="color-swatch" th:style="'background-color:' + ${c.hex}"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-space-desc" class="form-label">Description (Optional)</label>
+                    <textarea id="new-space-desc" name="description" class="form-control form-textarea"
+                              rows="2" maxlength="200" placeholder="Short note about this space..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancelAddSpaceModal" class="btn btn-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Space</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script th:src="@{/js/spaces.js}"></script>
+    </th:block>
 
     <!-- Top Navigation Bar Fragment -->
     <header th:fragment="topbar(pageTitle)" class="topbar">
